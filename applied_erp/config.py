@@ -19,7 +19,7 @@ TENANT_ID = "11111111-1111-4111-8111-111111111111"
 DEFAULT_PRICE_TOLERANCE_PCT = 3.0
 DEFAULT_QTY_TOLERANCE_PCT = 2.0
 
-_PROJECT_ROOT = Path(__file__).resolve().parents[2]
+_PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 
 def _load_dotenv() -> None:

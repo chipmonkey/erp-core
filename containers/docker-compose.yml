@@ -1,0 +1,42 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: agenterp
+      POSTGRES_PASSWORD: agenterp
+      POSTGRES_DB: agent_erp
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init-db:/docker-entrypoint-initdb.d
+      - ../db:/db
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agenterp -d agent_erp"]
+      interval: 2s
+      timeout: 5s
+      retries: 10
+
+  python:
+    build:
+      context: ..
+      dockerfile: containers/python/Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      AGENT_ERP_DB_HOST: postgres
+      AGENT_ERP_DB_PORT: "5432"
+      AGENT_ERP_DB_NAME: agent_erp
+      AGENT_ERP_DB_USER: agenterp
+      AGENT_ERP_DB_PASSWORD: agenterp
+      AGENT_ERP_APP_USER: agent_erp_app
+      AGENT_ERP_APP_PASSWORD: agenterp_app
+    volumes:
+      - ..:/app
+    working_dir: /app
+    profiles:
+      - tools
+
+volumes:
+  pgdata:
