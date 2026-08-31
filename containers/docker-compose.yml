@@ -9,8 +9,12 @@ services:
       - pgdata:/var/lib/postgresql/data
       - ./init-db:/docker-entrypoint-initdb.d
       - ../db:/db
-    ports:
-      - "5432:5432"
+    # Deliberately NOT published to the host. Postgres is only reachable
+    # from sibling services on this compose network (python, schemaspy).
+    # This avoids any port clash with other instances on the host and keeps
+    # host psql from accidentally touching the schema.
+    expose:
+      - "5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U agenterp -d agent_erp"]
       interval: 2s
@@ -35,6 +39,37 @@ services:
     volumes:
       - ..:/app
     working_dir: /app
+    profiles:
+      - tools
+
+  # Reverse-engineer the live agent_erp database into a static HTML
+  # SchemaSpy report (charts.html + ERD diagrams). Connects to `postgres`
+  # internally on the compose network; nothing is exposed to the host.
+  # Writes the artifact to ../docs/schema-spy, which is committed.
+  schemaspy:
+    image: schemaspy/schemaspy:latest
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ../docs/schema-spy:/output
+    # Reverse-engineer the public schema (everything the ERP core creates)
+    # from the running postgres on this same compose network.
+    command:
+      - -t
+      - pgsql
+      - -host
+      - postgres
+      - -port
+      - "5432"
+      - -db
+      - agent_erp
+      - -s
+      - public
+      - -u
+      - agenterp
+      - -p
+      - agenterp
     profiles:
       - tools
 

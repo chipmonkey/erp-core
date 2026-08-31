@@ -1,6 +1,6 @@
 COMPOSE := docker compose -f containers/docker-compose.yml
 
-.PHONY: up down build migrate rls seed reset test test-boundary shell status help
+.PHONY: up down build migrate rls seed reset test test-boundary shell status schema-diagram help
 
 help:  ## Show this help message
 	@echo "Usage: make [target]"
@@ -43,3 +43,8 @@ shell: up  ## Enter python container with shell
 
 status: up  ## Run python migration status
 	$(COMPOSE) run --rm python bash infra/migrate.sh --status
+
+schema-diagram: seed  ## (Re)generate the SchemaSpy ERD docs into docs/schema-spy/ and stage the artifact
+	rm -rf docs/schema-spy
+	$(COMPOSE) run --rm schemaspy
+	git add docs/schema-spy
