@@ -42,10 +42,10 @@ services:
     profiles:
       - tools
 
-  # Reverse-engineer the live agent_erp database into a static HTML
-  # SchemaSpy report (charts.html + ERD diagrams). Connects to `postgres`
-  # internally on the compose network; nothing is exposed to the host.
-  # Writes the artifact to ../docs/schema-spy, which is committed.
+  # Reverse-engineer the live agent_erp database into a large static HTML
+  # SchemaSpy report (charts.html + per-table ERD diagrams). Connects to
+  # `postgres` internally; nothing is exposed to the host. The output is
+  # gitignored — use `make schema-spy-report` to regenerate it on demand.
   schemaspy:
     image: schemaspy/schemaspy:latest
     depends_on:
@@ -70,6 +70,16 @@ services:
       - agenterp
       - -p
       - agenterp
+    profiles:
+      - tools
+
+  # Render the Mermaid component ERD sources in docs/diagrams/*.mmd into
+  # small committed PNGs. Reads from /data (docs/diagrams on the host) and
+  # writes PNGs back beside the .mmd sources. No database required.
+  mermaid:
+    image: minlag/mermaid-cli:latest
+    volumes:
+      - ../docs/diagrams:/data
     profiles:
       - tools
 

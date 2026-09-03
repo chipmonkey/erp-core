@@ -1,0 +1,62 @@
+erDiagram
+    PARTY ||--o{ PARTY_ROLE : holds
+    PARTY ||--o{ PARTY_QUALIFICATION : has
+    PARTY ||--o{ AUTHORITY_GRANT : "grants"
+    AUTHORITY_GRANT }o--|| PARTY : "granted_to"
+
+    PARTY {
+        uuid id PK
+        code_key code
+        text actor_kind "person|org|equipment|agent"
+        text legal_name
+        text agent_model
+    }
+    PARTY_ROLE {
+        uuid id PK
+        uuid party_id FK
+        text role
+        date valid_from
+        date valid_to
+    }
+    PARTY_QUALIFICATION {
+        uuid id PK
+        uuid party_id FK
+        uuid evidence_id FK "cross-component: evidence"
+        text qualification
+        date expires_on
+    }
+    ENTITY_URI {
+        text uri PK "erp:type:code"
+        text entity_type
+        uuid entity_id
+    }
+    AUTHORITY_GRANT {
+        uuid id PK
+        uuid grantee_id FK
+        text command_name
+        text band
+        money6 max_monetary
+        text max_reversibility
+        uuid granted_by FK
+    }
+    DUTY_SEPARATION_RULE {
+        uuid id PK
+        code_key rule_code
+        text command_a
+        text command_b
+        text severity "block|warn|require_2nd"
+    }
+    SEMANTIC_TERM {
+        uuid id PK
+        text vocabulary
+        text term
+        text definition
+        uuid parent_term_id FK
+    }
+    ATTRIBUTE_DEFINITION {
+        uuid id PK
+        text applies_to
+        code_key attribute_key
+        text data_type
+    }
+    SEMANTIC_TERM ||--o{ SEMANTIC_TERM : "parent_term (DAG)"

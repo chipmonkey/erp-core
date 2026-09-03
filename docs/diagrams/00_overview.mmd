@@ -1,0 +1,53 @@
+erDiagram
+    PARTIES_IDENTITY ||--o{ SPECIFICATIONS : "party buys/makes/owns"
+    SPECIFICATIONS ||--o{ OCCURRENCES : realizes
+    SPECIFICATIONS ||--o{ COMMITMENTS : "is promised in"
+    OCCURRENCES ||--o{ FLOW_LEDGER : "moves in"
+    COMMITMENTS ||--o{ FLOW_LEDGER : "is fulfilled by"
+    FLOW_LEDGER ||--o{ QUALITY_EVIDENCE : "inspected by"
+    QUALITY_EVIDENCE ||--o{ POLICY_AGENTS : "asserts over"
+    POLICY_AGENTS ||--o{ FLOW_LEDGER : "proposes/commits"
+    FLOW_LEDGER ||--o{ AP_SUBLEDGER : "drives payables"
+    FLOW_LEDGER ||--o{ VIEWS : "projected into"
+    COMMITMENTS ||--o{ VIEWS : "projected into"
+
+    SPECIFICATIONS {
+        string type_item "item_definition"
+        string type_bom "structure_definition"
+        string type_routing "process_definition"
+        string type_quality "quality_specification"
+        string type_uom "unit_of_measure"
+    }
+    OCCURRENCES {
+        string lot "lot / serial_unit"
+        string inventory "inventory_quantum"
+        string places "location_node / resource_unit"
+    }
+    COMMITMENTS {
+        string header "commitment"
+        string lines "commitment_line"
+    }
+    FLOW_LEDGER {
+        string events "flow_event"
+        string flows "resource_flow"
+        string jobs "job / job_operation"
+    }
+    QUALITY_EVIDENCE {
+        string quality "inspection / nonconformance"
+        string evidence "evidence / evidence_region"
+    }
+    POLICY_AGENTS {
+        string policy "policy_rule / authority_grant"
+        string agents "proposal / assertion"
+    }
+    PARTIES_IDENTITY {
+        string parties "party / party_role"
+        string identity "entity_uri / semantic_term"
+    }
+    AP_SUBLEDGER {
+        string payable "payable_obligation"
+        string payment "payment_term"
+    }
+    VIEWS {
+        string read_models "quantum_balance etc"
+    }

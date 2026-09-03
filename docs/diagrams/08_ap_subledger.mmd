@@ -1,0 +1,40 @@
+erDiagram
+    PARTY ||--o{ PAYABLE_OBLIGATION : "supplier"
+    PAYMENT_TERM ||--o{ PAYABLE_OBLIGATION : "terms"
+    PAYABLE_OBLIGATION ||--o{ PAYABLE_OBLIGATION : "credits (credit_note)"
+    PAYABLE_OBLIGATION ||--o{ PAYABLE_SETTLEMENT : "discharged by"
+    PAYABLE_SETTLEMENT }o--|| PAYABLE_SETTLEMENT : reverses
+    PAYABLE_OBLIGATION ||--o{ PAYABLE_OPEN : "projected as"
+
+    PAYMENT_TERM {
+        uuid id PK
+        code_key code "NET30|2/10 NET30"
+        int net_days
+        numeric discount_pct
+        int discount_days
+    }
+    PAYABLE_OBLIGATION {
+        uuid id PK
+        code_key code
+        uuid supplier_id FK "cross: party"
+        uuid commitment_id FK "cross: commitment"
+        uuid evidence_id FK "cross: evidence"
+        text document_kind "invoice|credit_note|debit_note"
+        numeric gross_amount "signed"
+        uuid payment_term_id FK
+        date due_date
+        uuid credits_obligation_id FK
+        uuid accepted_by_proposal_id FK "cross: proposal"
+    }
+    PAYABLE_SETTLEMENT {
+        uuid id PK
+        uuid obligation_id FK
+        text kind "payment|discount_taken|write_off|reversal"
+        numeric amount "signed, reduces owed"
+        date settled_on
+        uuid flow_event_id FK "cross: flow_event"
+        uuid reverses_id FK
+    }
+    PAYABLE_OPEN {
+        text derived "view: outstanding balance"
+    }

@@ -32,3 +32,7 @@ htmlcov/
 
 # ruff
 .ruff_cache/
+
+# SchemaSpy report (large generated artifact; regenerate with make schema-spy-report)
+docs/schema-spy/
+docs/diagrams/*.png

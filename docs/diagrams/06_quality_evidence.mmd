@@ -1,0 +1,63 @@
+erDiagram
+    QUALITY_SPECIFICATION ||--o{ QUALITY_CHARACTERISTIC : defines
+    QUALITY_SPECIFICATION ||--o{ INSPECTION : "spec applied at"
+    QUALITY_CHARACTERISTIC ||--o{ INSPECTION_RESULT : "measured as"
+    INSPECTION ||--o{ INSPECTION_RESULT : yields
+    EVIDENCE ||--o{ EVIDENCE_REGION : "has regions"
+    EVIDENCE ||--o{ INSPECTION_RESULT : "traces"
+    EVIDENCE ||--o{ INSPECTION : "traces to"
+
+    QUALITY_SPECIFICATION {
+        uuid id PK
+        code_key code
+        uuid item_id FK "cross: item_definition"
+        uuid process_step_id FK "cross: process_step"
+        date effective_from
+    }
+    QUALITY_CHARACTERISTIC {
+        uuid id PK
+        uuid specification_id FK
+        text characteristic
+        text characteristic_type "variable|attribute|visual"
+        numeric lower_limit
+        numeric upper_limit
+        boolean is_critical
+    }
+    INSPECTION {
+        uuid id PK
+        uuid specification_id FK
+        text subject_uri FK "cross: entity_uri"
+        uuid inspected_by FK "cross: party"
+        text disposition
+        uuid flow_event_id FK "cross: flow_event"
+    }
+    INSPECTION_RESULT {
+        uuid id PK
+        uuid inspection_id FK
+        uuid characteristic_id FK
+        numeric measured_value
+        boolean is_conforming
+        uuid evidence_id FK
+    }
+    NONCONFORMANCE {
+        uuid id PK
+        code_key code
+        text subject_uri FK
+        text severity "critical|major|minor"
+        uuid detected_by FK
+        text disposition
+    }
+    EVIDENCE {
+        uuid id PK
+        bytea content_hash "sha256"
+        text media_type
+        text source_kind "photo|scan|email|sensor"
+        uuid received_from FK "cross: party"
+        text trust_tier "untrusted|trusted"
+    }
+    EVIDENCE_REGION {
+        uuid id PK
+        uuid evidence_id FK
+        int page_number
+        text extracted_text
+    }

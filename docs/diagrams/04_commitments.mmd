@@ -1,0 +1,31 @@
+erDiagram
+    COMMITMENT ||--o{ COMMITMENT_LINE : contains
+    COMMITMENT }o--|| COMMITMENT : supersedes
+    COMMITMENT_LINE }o--|| COMMITMENT_LINE : "parent_line (pegging)"
+
+    COMMITMENT {
+        uuid id PK
+        code_key code
+        text kind "quote|po|so|blanket|forecast"
+        text direction "inbound|outbound|internal"
+        uuid counterparty_id FK "cross: party"
+        text firmness "speculative|offered|firm|released"
+        char3 currency
+        uuid supersedes_id FK
+    }
+    COMMITMENT_LINE {
+        uuid id PK
+        uuid commitment_id FK
+        int line_number
+        uuid item_id FK "cross: item_definition"
+        uuid reserved_quantum_id FK "cross: inventory_quantum"
+        uuid resource_id FK "cross: resource_unit"
+        qty quantity
+        uuid quantity_uom_id FK
+        tstzrange promise_window
+        money6 unit_price
+        text price_basis
+        uuid owns_structure_id FK "ETO BOM"
+        uuid owns_process_id FK "ETO routing"
+        uuid parent_line_id FK
+    }

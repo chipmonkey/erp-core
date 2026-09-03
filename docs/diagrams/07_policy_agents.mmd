@@ -1,0 +1,73 @@
+erDiagram
+    PARTY ||--o{ ASSERTION : asserts
+    ASSERTION }o--|| ASSERTION : superseded_by
+    EVIDENCE_REGION ||--o{ ASSERTION : "grounds (evidence_region)"
+    POLICY_RULE ||--o{ PROPOSAL : "matched_policy"
+    PARTY ||--o{ PROPOSAL : "proposed_by"
+    ASSERTION ||--o{ AGENT_OUTCOME : "calibrated by"
+    PROPOSAL ||--o{ AGENT_OUTCOME : "scored by"
+    PARTY ||--o{ EXCEPTION_ITEM : "detected_by"
+    PROPOSAL }o--o{ EXCEPTION_ITEM : "suggested fix"
+
+    POLICY_RULE {
+        uuid id PK
+        code_key rule_code
+        text applies_to
+        jsonb predicate "declarative, simulatable"
+        text effect "auto_commit|require_human|reject"
+        jsonb tolerance
+        int priority
+    }
+    ASSERTION {
+        uuid id PK
+        text subject_uri FK "cross: entity_uri"
+        text predicate
+        jsonb value_json
+        uuid asserted_by FK "cross: party"
+        text method
+        numeric confidence
+        uuid evidence_id FK "cross: evidence"
+        text resolution_status "current|superseded"
+        uuid superseded_by_id FK
+    }
+    BELIEF_RESOLUTION_POLICY {
+        uuid id PK
+        text predicate
+        text strategy "highest_confidence|most_recent|human_wins"
+        numeric min_confidence_to_hold
+    }
+    PROPOSAL {
+        uuid id PK
+        uuid proposed_by FK
+        text command_name "cross: command_definition"
+        jsonb arguments
+        text rationale "mandatory"
+        text reversibility "R0..R4"
+        jsonb blast_radius
+        text status "pending_policy|awaiting_human"
+        uuid matched_policy_id FK
+    }
+    COMMAND_DEFINITION {
+        uuid id PK
+        code_key command_name
+        text summary "tool description agents read"
+        jsonb argument_schema
+        text reversibility
+    }
+    EXCEPTION_ITEM {
+        uuid id PK
+        text exception_type "unmatched_invoice|shortage_risk"
+        text subject_uri FK
+        text severity "critical|high|medium|low"
+        money6 estimated_impact "rank by money"
+        uuid proposal_id FK
+        text state
+    }
+    AGENT_OUTCOME {
+        uuid id PK
+        uuid agent_id FK
+        uuid proposal_id FK
+        uuid assertion_id FK
+        numeric stated_confidence
+        text human_verdict "agreed|corrected|rejected"
+    }

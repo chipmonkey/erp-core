@@ -1,0 +1,84 @@
+erDiagram
+    UNIT_OF_MEASURE ||--o{ ITEM_DEFINITION : "stock_uom"
+    UNIT_OF_MEASURE ||--o{ ITEM_UOM_CONVERSION : "from_uom"
+    UNIT_OF_MEASURE ||--o{ ITEM_UOM_CONVERSION : "to_uom"
+    ITEM_DEFINITION ||--o{ ITEM_UOM_CONVERSION : "has"
+    ITEM_DEFINITION ||--o{ ITEM_REVISION : "succeeds over time"
+    ITEM_REVISION }o--|| ITEM_REVISION : supersedes
+    ITEM_DEFINITION ||--o{ STRUCTURE_DEFINITION : "parent_item"
+    ITEM_DEFINITION ||--o{ STRUCTURE_COMPONENT : "component_item"
+    STRUCTURE_DEFINITION ||--o{ STRUCTURE_COMPONENT : "contains"
+    STRUCTURE_COMPONENT ||--o{ COMPONENT_SUBSTITUTE : "has alternate"
+    PROCESS_DEFINITION ||--o{ PROCESS_STEP : "ordered by"
+    STRUCTURE_COMPONENT }o--o{ PROCESS_STEP : "backflush at step"
+
+    UNIT_OF_MEASURE {
+        uuid id PK
+        code_key code "kg|each|hour"
+        text unit_class
+        numeric to_base_factor
+    }
+    ITEM_DEFINITION {
+        uuid id PK
+        code_key code
+        text sourcing_class
+        text function_class
+        uuid stock_uom_id FK
+        text tracking_policy "lot|serial|none"
+        text costing_method
+    }
+    ITEM_UOM_CONVERSION {
+        uuid id PK
+        uuid item_id FK
+        uuid from_uom_id FK
+        uuid to_uom_id FK
+        numeric factor
+    }
+    ITEM_REVISION {
+        uuid id PK
+        uuid item_id FK
+        code_key revision_code "A|B|2026-03"
+        uuid supersedes_id FK
+        date effective_from
+        boolean interchangeable_with_prior
+    }
+    STRUCTURE_DEFINITION {
+        uuid id PK
+        code_key code
+        uuid parent_item_id FK
+        uuid owned_by_commitment_line_id FK "ETO: cross-component"
+        qty output_quantity
+        date effective_from
+    }
+    STRUCTURE_COMPONENT {
+        uuid id PK
+        uuid structure_id FK
+        int position
+        uuid component_item_id FK
+        qty quantity_per
+        numeric scrap_factor
+        uuid consumed_at_step_id FK
+    }
+    COMPONENT_SUBSTITUTE {
+        uuid id PK
+        uuid structure_component_id FK
+        uuid substitute_item_id FK
+        int priority
+        boolean approval_required
+    }
+    PROCESS_DEFINITION {
+        uuid id PK
+        code_key code
+        uuid produced_item_id FK
+        date effective_from
+    }
+    PROCESS_STEP {
+        uuid id PK
+        uuid process_id FK
+        int step_number
+        text required_capability
+        text run_time_basis
+        numeric run_time_minutes
+        uuid preferred_resource_id FK "cross: resource_unit"
+    }
+    COMPONENT_SUBSTITUTE }o--o{ ITEM_DEFINITION : "substitute_item"

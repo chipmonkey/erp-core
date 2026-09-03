@@ -1,0 +1,30 @@
+erDiagram
+    INVENTORY_QUANTUM ||--o{ QUANTUM_BALANCE : "projection of"
+    RESOURCE_FLOW ||--o{ QUANTUM_BALANCE : "sums flows"
+    COMMITMENT_LINE ||--o{ COMMITMENT_LINE_FULFILMENT : "projection of"
+    RESOURCE_FLOW ||--o{ COMMITMENT_LINE_FULFILMENT : "sums fulfilled qty"
+    JOB_OPERATION ||--o{ JOB_COST_ACTUAL : "projection of"
+    RESOURCE_FLOW ||--o{ JOB_COST_ACTUAL : "sums cost"
+    PAYABLE_OBLIGATION ||--o{ PAYABLE_OPEN : "projected as"
+
+    QUANTUM_BALANCE {
+        uuid quantum_id "per quantum"
+        text condition
+        numeric quantity_on_hand
+        timestamptz last_movement_at
+    }
+    COMMITMENT_LINE_FULFILMENT {
+        uuid commitment_line_id
+        qty quantity_committed
+        qty quantity_fulfilled
+        qty quantity_open
+    }
+    JOB_COST_ACTUAL {
+        uuid job_id
+        text cost_component
+        money6 cost_to_date
+    }
+    PAYABLE_OPEN {
+        uuid obligation_id
+        numeric outstanding
+    }

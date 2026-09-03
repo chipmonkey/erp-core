@@ -1,0 +1,55 @@
+erDiagram
+    FLOW_EVENT ||--o{ RESOURCE_FLOW : "produces flows"
+    FLOW_EVENT }o--|| FLOW_EVENT : "caused_by / compensates"
+    JOB ||--o{ JOB_OPERATION : "has operations"
+    JOB_OPERATION ||--o{ RESOURCE_FLOW : "job operation flows"
+    COMMITMENT_LINE ||--o{ RESOURCE_FLOW : "fulfilled by" "cross: commitments"
+
+    FLOW_EVENT {
+        uuid id PK
+        bigint sequence_no "total order"
+        text event_type
+        timestamptz occurred_at "valid time"
+        timestamptz recorded_at "txn time"
+        uuid actor_id FK "cross: party"
+        uuid on_behalf_of_id FK
+        uuid caused_by_event_id FK
+        uuid compensates_event_id FK
+        bytea prev_hash
+        bytea entry_hash "tamper-evident"
+    }
+    RESOURCE_FLOW {
+        uuid id PK
+        uuid event_id FK
+        uuid pair_key "duality link"
+        text resource_kind "material|equipment|labor|energy|money"
+        smallint direction "-1|+1"
+        uuid quantum_id FK "cross: inventory_quantum"
+        uuid item_id FK
+        uuid lot_id FK
+        uuid serial_id FK
+        uuid resource_id FK
+        uuid job_operation_id FK
+        qty quantity
+        money6 unit_cost "cost rides the flow"
+        uuid fulfills_line_id FK
+    }
+    JOB {
+        uuid id PK
+        code_key code
+        uuid produced_item_id FK
+        uuid structure_id FK "BOM snapshot"
+        uuid process_id FK "routing snapshot"
+        uuid demand_line_id FK "cross: commitment_line"
+        qty quantity_ordered
+        text state
+    }
+    JOB_OPERATION {
+        uuid id PK
+        uuid job_id FK
+        uuid step_id FK "cross: process_step"
+        int sequence
+        uuid planned_resource_id FK
+        uuid actual_resource_id FK
+        text state
+    }

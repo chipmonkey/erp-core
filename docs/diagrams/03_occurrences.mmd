@@ -1,0 +1,67 @@
+erDiagram
+    LOT ||--o{ LOT_GENEALOGY : "child_lot"
+    LOT ||--o{ LOT_GENEALOGY : "parent_lot"
+    LOT ||--o{ SERIAL_UNIT : "lot_id"
+    LOT ||--o{ INVENTORY_QUANTUM : "lot_id"
+    SERIAL_UNIT }o--|| SERIAL_UNIT : "current_parent_serial"
+    SERIAL_UNIT ||--o{ INVENTORY_QUANTUM : "serial_id"
+    LOCATION_NODE }o--|| LOCATION_NODE : "parent (hierarchy)"
+    LOCATION_NODE ||--o{ INVENTORY_QUANTUM : "location_id"
+    RESOURCE_UNIT ||--o{ INVENTORY_QUANTUM : "container_id"
+    RESOURCE_UNIT ||--o{ RESOURCE_CALENDAR : "has calendar"
+
+    LOT {
+        uuid id PK
+        code_key code
+        uuid item_id FK "cross: item_definition"
+        text origin_kind "received|produced|split"
+        date manufactured_on
+    }
+    LOT_GENEALOGY {
+        uuid id PK
+        uuid child_lot_id FK
+        uuid parent_lot_id FK
+        text relation "consumed_into|split_from|merged_from"
+        qty quantity
+        uuid flow_event_id FK "cross: flow_event"
+    }
+    SERIAL_UNIT {
+        uuid id PK
+        code_key serial_code
+        uuid item_id FK
+        uuid lot_id FK
+        uuid current_parent_serial_id FK
+    }
+    INVENTORY_QUANTUM {
+        uuid id PK
+        uuid item_id FK
+        uuid lot_id FK
+        uuid serial_id FK
+        uuid location_id FK
+        text condition
+        text ownership
+        text encumbrance
+        qty projected_quantity "derived from flows"
+        numeric belief_confidence
+    }
+    LOCATION_NODE {
+        uuid id PK
+        code_key code
+        uuid parent_id FK
+        text level_type "site|area|work_center|bin"
+        boolean is_stocking
+    }
+    RESOURCE_UNIT {
+        uuid id PK
+        code_key code
+        text resource_kind "equipment|labor|tooling"
+        uuid location_id FK
+        text capabilities
+        uuid capacity_uom_id FK
+    }
+    RESOURCE_CALENDAR {
+        uuid id PK
+        uuid resource_id FK
+        tstzrange time_window
+        text availability
+    }
